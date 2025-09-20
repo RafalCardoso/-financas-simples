@@ -54,11 +54,24 @@ class FinanceApp {
         // Exportar CSV
         document.getElementById('exportCsvBtn').addEventListener('click', () => this.exportToCSV());
 
-        // Fechar modal clicando fora
+        // Modal de orçamento
+        document.getElementById('addBudgetBtn').addEventListener('click', () => this.showAddBudgetModal());
+        document.getElementById('closeBudgetModal').addEventListener('click', () => this.hideAddBudgetModal());
+        document.getElementById('cancelBudgetBtn').addEventListener('click', () => this.hideAddBudgetModal());
+        document.getElementById('addBudgetForm').addEventListener('submit', (e) => this.handleAddBudget(e));
+
+        // Relatórios personalizados
+        document.getElementById('generateReportBtn').addEventListener('click', () => this.generateCustomReport());
+
+        // Fechar modais clicando fora
         window.addEventListener('click', (e) => {
-            const modal = document.getElementById('addAccountModal');
-            if (e.target === modal) {
+            const accountModal = document.getElementById('addAccountModal');
+            const budgetModal = document.getElementById('addBudgetModal');
+            if (e.target === accountModal) {
                 this.hideAddAccountModal();
+            }
+            if (e.target === budgetModal) {
+                this.hideAddBudgetModal();
             }
         });
     }
@@ -68,7 +81,8 @@ class FinanceApp {
         const defaultData = {
             users: [],
             accounts: [],
-            transactions: []
+            transactions: [],
+            budgets: []
         };
         
         const savedData = localStorage.getItem('financeAppData');
@@ -200,6 +214,9 @@ class FinanceApp {
         this.loadAccounts();
         this.loadTransactions();
         this.populateAccountSelects();
+        this.loadMonthlyAnalysis();
+        this.loadCharts();
+        this.loadBudgets();
     }
 
     loadAccounts() {
@@ -340,6 +357,7 @@ class FinanceApp {
         const account = document.getElementById('transactionAccount').value;
         const date = document.getElementById('transactionDate').value;
         const description = document.getElementById('transactionDescription').value || 'Sem descrição';
+        const tags = document.getElementById('transactionTags').value || '';
 
         const transaction = {
             id: Date.now().toString(),
@@ -349,6 +367,7 @@ class FinanceApp {
             account,
             date,
             description,
+            tags,
             user: this.currentUser.email,
             timestamp: new Date().toISOString()
         };
@@ -361,6 +380,9 @@ class FinanceApp {
         
         this.loadAccounts();
         this.loadTransactions();
+        this.loadMonthlyAnalysis();
+        this.loadCharts();
+        this.loadBudgets();
         this.showAlert('Transação registrada com sucesso!', 'success');
     }
 
@@ -550,6 +572,310 @@ class FinanceApp {
                 alertDiv.remove();
             }
         }, 5000);
+    }
+
+    // === ANÁLISE MENSAL ===
+    loadMonthlyAnalysis() {
+        const currentDate = new Date();
+        const currentMonth = currentDate.getMonth();
+        const currentYear = currentDate.getFullYear();
+
+        const monthlyTransactions = this.data.transactions.filter(t => {
+            if (t.user !== this.currentUser.email) return false;
+            const transactionDate = new Date(t.date);
+            return transactionDate.getMonth() === currentMonth && transactionDate.getFullYear() === currentYear;
+        });
+
+        let totalIncome = 0;
+        let totalExpenses = 0;
+
+        monthlyTransactions.forEach(transaction => {
+            if (transaction.type === 'entrada') {
+                totalIncome += parseFloat(transaction.value);
+            } else {
+                totalExpenses += parseFloat(transaction.value);
+            }
+        });
+
+        const balance = totalIncome - totalExpenses;
+
+        document.getElementById('monthlyIncome').textContent = `R$ ${this.formatCurrency(totalIncome)}`;
+        document.getElementById('monthlyExpenses').textContent = `R$ ${this.formatCurrency(totalExpenses)}`;
+        
+        const balanceElement = document.getElementById('monthlyBalance');
+        balanceElement.textContent = `R$ ${this.formatCurrency(Math.abs(balance))}`;
+        balanceElement.className = `analysis-value ${balance >= 0 ? 'positive' : 'negative'}`;
+    }
+
+    // === GRÁFICOS ===
+    loadCharts() {
+        this.loadCategoryChart();
+        this.loadBalanceChart();
+    }
+
+    loadCategoryChart() {
+        const userTransactions = this.data.transactions.filter(t => 
+            t.user === this.currentUser.email && t.type === 'saida'
+        );
+
+        const categoryData = {};
+        userTransactions.forEach(transaction => {
+            const category = this.getCategoryLabel(transaction.category);
+            categoryData[category] = (categoryData[category] || 0) + parseFloat(transaction.value);
+        });
+
+        const ctx = document.getElementById('categoryChart').getContext('2d');
+        
+        // Destruir gráfico existente se houver
+        if (this.categoryChart) {
+            this.categoryChart.destroy();
+        }
+
+        this.categoryChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: Object.keys(categoryData),
+                datasets: [{
+                    data: Object.values(categoryData),
+                    backgroundColor: [
+                        '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0',
+                        '#9966FF', '#FF9F40', '#FF6384', '#C9CBCF', '#4BC0C0'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+
+    loadBalanceChart() {
+        const userTransactions = this.data.transactions
+            .filter(t => t.user === this.currentUser.email)
+            .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+        const balanceData = [];
+        const labels = [];
+        let runningBalance = 0;
+
+        // Agregar por mês
+        const monthlyData = {};
+        userTransactions.forEach(transaction => {
+            const date = new Date(transaction.date);
+            const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+            
+            if (!monthlyData[monthKey]) {
+                monthlyData[monthKey] = 0;
+            }
+            
+            if (transaction.type === 'entrada') {
+                monthlyData[monthKey] += parseFloat(transaction.value);
+            } else {
+                monthlyData[monthKey] -= parseFloat(transaction.value);
+            }
+        });
+
+        // Criar dados para o gráfico
+        Object.keys(monthlyData).sort().forEach(monthKey => {
+            runningBalance += monthlyData[monthKey];
+            labels.push(monthKey);
+            balanceData.push(runningBalance);
+        });
+
+        const ctx = document.getElementById('balanceChart').getContext('2d');
+        
+        // Destruir gráfico existente se houver
+        if (this.balanceChart) {
+            this.balanceChart.destroy();
+        }
+
+        this.balanceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Saldo (R$)',
+                    data: balanceData,
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+
+    // === RELATÓRIOS PERSONALIZADOS ===
+    generateCustomReport() {
+        const startDate = document.getElementById('reportStartDate').value;
+        const endDate = document.getElementById('reportEndDate').value;
+
+        if (!startDate || !endDate) {
+            this.showAlert('Por favor, selecione o período para o relatório.', 'error');
+            return;
+        }
+
+        const filteredTransactions = this.data.transactions.filter(t => {
+            if (t.user !== this.currentUser.email) return false;
+            return t.date >= startDate && t.date <= endDate;
+        });
+
+        let totalIncome = 0;
+        let totalExpenses = 0;
+
+        filteredTransactions.forEach(transaction => {
+            if (transaction.type === 'entrada') {
+                totalIncome += parseFloat(transaction.value);
+            } else {
+                totalExpenses += parseFloat(transaction.value);
+            }
+        });
+
+        const balance = totalIncome - totalExpenses;
+
+        document.getElementById('reportIncome').textContent = `R$ ${this.formatCurrency(totalIncome)}`;
+        document.getElementById('reportExpenses').textContent = `R$ ${this.formatCurrency(totalExpenses)}`;
+        
+        const reportBalanceElement = document.getElementById('reportBalance');
+        reportBalanceElement.textContent = `R$ ${this.formatCurrency(Math.abs(balance))}`;
+        reportBalanceElement.className = balance >= 0 ? 'positive' : 'negative';
+
+        document.getElementById('customReportResults').classList.remove('hidden');
+        this.showAlert('Relatório gerado com sucesso!', 'success');
+    }
+
+    // === SISTEMA DE ORÇAMENTOS ===
+    showAddBudgetModal() {
+        document.getElementById('addBudgetModal').classList.remove('hidden');
+    }
+
+    hideAddBudgetModal() {
+        document.getElementById('addBudgetModal').classList.add('hidden');
+        document.getElementById('addBudgetForm').reset();
+    }
+
+    handleAddBudget(e) {
+        e.preventDefault();
+        
+        const category = document.getElementById('budgetCategory').value;
+        const limit = parseFloat(document.getElementById('budgetLimit').value);
+
+        // Verificar se já existe orçamento para esta categoria
+        const existingBudget = this.data.budgets.find(budget => 
+            budget.user === this.currentUser.email && budget.category === category
+        );
+
+        if (existingBudget) {
+            this.showAlert('Já existe um orçamento para esta categoria.', 'error');
+            return;
+        }
+
+        const newBudget = {
+            id: Date.now().toString(),
+            category,
+            limit,
+            user: this.currentUser.email,
+            createdAt: new Date().toISOString()
+        };
+
+        this.data.budgets.push(newBudget);
+        this.saveData();
+        
+        this.hideAddBudgetModal();
+        this.loadBudgets();
+        this.showAlert('Orçamento definido com sucesso!', 'success');
+    }
+
+    loadBudgets() {
+        const userBudgets = this.data.budgets.filter(budget => budget.user === this.currentUser.email);
+        const budgetsGrid = document.getElementById('budgetsGrid');
+        
+        budgetsGrid.innerHTML = '';
+
+        if (userBudgets.length === 0) {
+            budgetsGrid.innerHTML = '<p style="text-align: center; color: #666; grid-column: 1 / -1;">Nenhum orçamento definido. Clique em "Definir Orçamento" para começar.</p>';
+            return;
+        }
+
+        userBudgets.forEach(budget => {
+            const budgetCard = this.createBudgetCard(budget);
+            budgetsGrid.appendChild(budgetCard);
+        });
+    }
+
+    createBudgetCard(budget) {
+        const currentMonth = new Date().getMonth();
+        const currentYear = new Date().getFullYear();
+
+        // Calcular gastos da categoria no mês atual
+        const monthlyExpenses = this.data.transactions
+            .filter(t => {
+                if (t.user !== this.currentUser.email || t.type !== 'saida' || t.category !== budget.category) return false;
+                const transactionDate = new Date(t.date);
+                return transactionDate.getMonth() === currentMonth && transactionDate.getFullYear() === currentYear;
+            })
+            .reduce((total, transaction) => total + parseFloat(transaction.value), 0);
+
+        const percentage = (monthlyExpenses / budget.limit) * 100;
+        let cardClass = '';
+        let spentClass = 'normal';
+        let progressClass = '';
+
+        if (percentage >= 100) {
+            cardClass = 'danger';
+            spentClass = 'danger';
+            progressClass = 'danger';
+        } else if (percentage >= 80) {
+            cardClass = 'warning';
+            spentClass = 'warning';
+            progressClass = 'warning';
+        }
+
+        const div = document.createElement('div');
+        div.className = `budget-card ${cardClass}`;
+        
+        div.innerHTML = `
+            <div class="budget-actions">
+                <button class="btn-budget-delete" onclick="app.deleteBudget('${budget.id}')">
+                    Excluir
+                </button>
+            </div>
+            <h4>${this.getCategoryLabel(budget.category)}</h4>
+            <div class="budget-info">
+                <span class="budget-limit">Limite: R$ ${this.formatCurrency(budget.limit)}</span>
+                <span class="budget-spent ${spentClass}">Gasto: R$ ${this.formatCurrency(monthlyExpenses)}</span>
+            </div>
+            <div class="budget-progress">
+                <div class="budget-progress-bar ${progressClass}" style="width: ${Math.min(percentage, 100)}%"></div>
+            </div>
+            <div class="budget-percentage">${percentage.toFixed(1)}% do orçamento utilizado</div>
+        `;
+        
+        return div;
+    }
+
+    deleteBudget(budgetId) {
+        if (confirm('Tem certeza que deseja excluir este orçamento?')) {
+            this.data.budgets = this.data.budgets.filter(budget => budget.id !== budgetId);
+            this.saveData();
+            this.loadBudgets();
+            this.showAlert('Orçamento excluído com sucesso!', 'success');
+        }
     }
 }
 

@@ -600,3 +600,336 @@ body {
     color: #0c5460;
     border: 1px solid #bee5eb;
 }
+
+/* === ANÁLISE MENSAL === */
+.monthly-analysis {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    margin-bottom: 40px;
+}
+
+.monthly-analysis h2 {
+    color: #333;
+    margin-bottom: 25px;
+    font-size: 1.5rem;
+}
+
+.analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.analysis-card {
+    padding: 25px;
+    border-radius: 10px;
+    text-align: center;
+    border-left: 4px solid;
+}
+
+.analysis-card.entradas {
+    background: #f8fff8;
+    border-left-color: #28a745;
+}
+
+.analysis-card.saidas {
+    background: #fff8f8;
+    border-left-color: #dc3545;
+}
+
+.analysis-card.saldo {
+    background: #f8f9ff;
+    border-left-color: #667eea;
+}
+
+.analysis-card h3 {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    font-weight: 500;
+}
+
+.analysis-value {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.analysis-value.positive {
+    color: #28a745;
+}
+
+.analysis-value.negative {
+    color: #dc3545;
+}
+
+/* === GRÁFICOS === */
+.charts-section {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    margin-bottom: 40px;
+}
+
+.charts-section h2 {
+    color: #333;
+    margin-bottom: 25px;
+    font-size: 1.5rem;
+}
+
+.charts-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 30px;
+    margin-bottom: 40px;
+}
+
+.chart-card {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.chart-card h3 {
+    color: #333;
+    margin-bottom: 20px;
+    font-size: 1.2rem;
+}
+
+.chart-card canvas {
+    max-height: 300px;
+}
+
+/* === RELATÓRIOS === */
+.reports-section {
+    border-top: 2px solid #f1f3f4;
+    padding-top: 30px;
+}
+
+.reports-section h3 {
+    color: #333;
+    margin-bottom: 20px;
+    font-size: 1.3rem;
+}
+
+.report-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 15px;
+    align-items: end;
+    margin-bottom: 20px;
+}
+
+.report-results {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+}
+
+.report-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 20px;
+}
+
+.report-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.report-item:last-child {
+    border-bottom: none;
+}
+
+.report-item span:first-child {
+    font-weight: 500;
+    color: #666;
+}
+
+.report-item span:last-child {
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+/* === ORÇAMENTOS === */
+.budgets-section {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    margin-bottom: 40px;
+}
+
+.budgets-section h2 {
+    color: #333;
+    margin-bottom: 25px;
+    font-size: 1.5rem;
+}
+
+.budget-controls {
+    margin-bottom: 25px;
+}
+
+.budgets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.budget-card {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 4px solid #667eea;
+    position: relative;
+}
+
+.budget-card.warning {
+    border-left-color: #ffc107;
+    background: #fffbf0;
+}
+
+.budget-card.danger {
+    border-left-color: #dc3545;
+    background: #fff8f8;
+}
+
+.budget-card h4 {
+    color: #333;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.budget-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.budget-limit {
+    font-weight: 600;
+    color: #666;
+}
+
+.budget-spent {
+    font-weight: 600;
+}
+
+.budget-spent.normal {
+    color: #28a745;
+}
+
+.budget-spent.warning {
+    color: #ffc107;
+}
+
+.budget-spent.danger {
+    color: #dc3545;
+}
+
+.budget-progress {
+    width: 100%;
+    height: 8px;
+    background: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.budget-progress-bar {
+    height: 100%;
+    background: #28a745;
+    transition: width 0.3s ease;
+}
+
+.budget-progress-bar.warning {
+    background: #ffc107;
+}
+
+.budget-progress-bar.danger {
+    background: #dc3545;
+}
+
+.budget-percentage {
+    font-size: 12px;
+    color: #666;
+    text-align: right;
+}
+
+.budget-actions {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+}
+
+.btn-budget-delete {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.btn-budget-delete:hover {
+    background: #c82333;
+}
+
+/* Responsividade para novas seções */
+@media (max-width: 768px) {
+    .charts-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .chart-card {
+        padding: 15px;
+    }
+    
+    .analysis-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .report-controls {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    
+    .budgets-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .monthly-analysis,
+    .charts-section,
+    .budgets-section {
+        padding: 20px 15px;
+    }
+    
+    .report-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .analysis-value {
+        font-size: 1.5rem;
+    }
+    
+    .chart-card canvas {
+        max-height: 250px;
+    }
+    
+    .budget-card {
+        padding: 15px;
+    }
+}
