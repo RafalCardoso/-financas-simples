@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FinanceControl - Controle Financeiro</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
     <!-- Página de Login -->
@@ -81,6 +82,83 @@
                 <button id="addAccountBtn" class="btn-add">+ Adicionar Conta</button>
             </section>
 
+            <!-- Análise Mensal -->
+            <section class="monthly-analysis">
+                <h2>Análise do Mês Atual</h2>
+                <div class="analysis-grid">
+                    <div class="analysis-card entradas">
+                        <h3>Total de Entradas</h3>
+                        <div class="analysis-value positive" id="monthlyIncome">R$ 0,00</div>
+                    </div>
+                    <div class="analysis-card saidas">
+                        <h3>Total de Saídas</h3>
+                        <div class="analysis-value negative" id="monthlyExpenses">R$ 0,00</div>
+                    </div>
+                    <div class="analysis-card saldo">
+                        <h3>Saldo Líquido</h3>
+                        <div class="analysis-value" id="monthlyBalance">R$ 0,00</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Gráficos e Visualizações -->
+            <section class="charts-section">
+                <h2>Gráficos e Relatórios</h2>
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3>Gastos por Categoria</h3>
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Saldo ao Longo do Tempo</h3>
+                        <canvas id="balanceChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Relatórios Personalizados -->
+                <div class="reports-section">
+                    <h3>Relatórios Personalizados</h3>
+                    <div class="report-controls">
+                        <div class="input-group">
+                            <label for="reportStartDate">Data Início:</label>
+                            <input type="date" id="reportStartDate">
+                        </div>
+                        <div class="input-group">
+                            <label for="reportEndDate">Data Fim:</label>
+                            <input type="date" id="reportEndDate">
+                        </div>
+                        <button id="generateReportBtn" class="btn-primary">Gerar Relatório</button>
+                    </div>
+                    <div id="customReportResults" class="report-results hidden">
+                        <div class="report-summary">
+                            <div class="report-item">
+                                <span>Entradas:</span>
+                                <span id="reportIncome" class="positive">R$ 0,00</span>
+                            </div>
+                            <div class="report-item">
+                                <span>Saídas:</span>
+                                <span id="reportExpenses" class="negative">R$ 0,00</span>
+                            </div>
+                            <div class="report-item">
+                                <span>Saldo:</span>
+                                <span id="reportBalance">R$ 0,00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sistema de Orçamentos -->
+            <section class="budgets-section">
+                <h2>Orçamentos por Categoria</h2>
+                <div class="budget-controls">
+                    <button id="addBudgetBtn" class="btn-add">+ Definir Orçamento</button>
+                </div>
+                <div class="budgets-grid" id="budgetsGrid">
+                    <!-- Orçamentos serão inseridos dinamicamente -->
+                </div>
+            </section>
+
             <!-- Formulário de Nova Transação -->
             <section class="transaction-form-section">
                 <h2>Nova Transação</h2>
@@ -126,6 +204,10 @@
                         <div class="input-group">
                             <label for="transactionDescription">Descrição</label>
                             <input type="text" id="transactionDescription" placeholder="Opcional">
+                        </div>
+                        <div class="input-group">
+                            <label for="transactionTags">Tags</label>
+                            <input type="text" id="transactionTags" placeholder="Ex: #trabalho #reembolso">
                         </div>
                     </div>
                     <button type="submit" class="btn-primary">Registrar Transação</button>
@@ -234,6 +316,41 @@
                 <div class="modal-actions">
                     <button type="button" id="cancelAccountBtn" class="btn-secondary">Cancelar</button>
                     <button type="submit" class="btn-primary">Adicionar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para Definir Orçamento -->
+    <div id="addBudgetModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Definir Orçamento</h3>
+                <span class="close" id="closeBudgetModal">&times;</span>
+            </div>
+            <form id="addBudgetForm">
+                <div class="input-group">
+                    <label for="budgetCategory">Categoria</label>
+                    <select id="budgetCategory" required>
+                        <option value="">Selecione</option>
+                        <option value="alimentacao">Alimentação</option>
+                        <option value="transporte">Transporte</option>
+                        <option value="lazer">Lazer</option>
+                        <option value="saude">Saúde</option>
+                        <option value="educacao">Educação</option>
+                        <option value="casa">Casa</option>
+                        <option value="trabalho">Trabalho</option>
+                        <option value="investimento">Investimento</option>
+                        <option value="outros">Outros</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="budgetLimit">Limite Mensal (R$)</label>
+                    <input type="number" id="budgetLimit" step="0.01" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="cancelBudgetBtn" class="btn-secondary">Cancelar</button>
+                    <button type="submit" class="btn-primary">Definir</button>
                 </div>
             </form>
         </div>
