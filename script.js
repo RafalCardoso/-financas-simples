@@ -79,6 +79,18 @@ class FinanceApp {
         localStorage.setItem('financeAppData', JSON.stringify(this.data));
     }
 
+    // Função auxiliar para hash de senhas
+    hashPassword(password) {
+        // Hash simples para o MVP (SHA-256 seria ideal mas requireira async/await)
+        let hash = 0;
+        for (let i = 0; i < password.length; i++) {
+            const char = password.charCodeAt(i);
+            hash = ((hash << 5) - hash) + char;
+            hash = hash & hash; // Converte para inteiro de 32 bits
+        }
+        return hash.toString();
+    }
+
     // Autenticação
     checkAuthentication() {
         const savedUser = localStorage.getItem('currentUser');
@@ -95,12 +107,13 @@ class FinanceApp {
         e.preventDefault();
         const email = document.getElementById('email').value;
         const password = document.getElementById('password').value;
+        const hashedPassword = this.hashPassword(password);
 
-        const user = this.data.users.find(u => u.email === email && u.password === password);
+        const user = this.data.users.find(u => u.email === email && u.password === hashedPassword);
         
         if (user) {
-            this.currentUser = user;
-            localStorage.setItem('currentUser', JSON.stringify(user));
+            this.currentUser = { email: user.email };
+            localStorage.setItem('currentUser', JSON.stringify(this.currentUser));
             this.showPage('dashboard');
             this.loadDashboard();
             this.showAlert('Login realizado com sucesso!', 'success');
@@ -125,7 +138,8 @@ class FinanceApp {
             return;
         }
 
-        const newUser = { email, password };
+        const hashedPassword = this.hashPassword(password);
+        const newUser = { email, password: hashedPassword };
         this.data.users.push(newUser);
         this.saveData();
 
