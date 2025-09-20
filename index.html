@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceControl - Controle Financeiro</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Página de Login -->
+    <div id="loginPage" class="page-container">
+        <div class="login-container">
+            <div class="login-card">
+                <h1>FinanceControl</h1>
+                <p>Entre na sua conta</p>
+                <form id="loginForm">
+                    <div class="input-group">
+                        <label for="email">E-mail</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="password">Senha</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Entrar</button>
+                </form>
+                <div class="register-link">
+                    <p>Não tem conta? <a href="#" id="showRegister">Criar conta</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Página de Registro -->
+    <div id="registerPage" class="page-container hidden">
+        <div class="login-container">
+            <div class="login-card">
+                <h1>Criar Conta</h1>
+                <p>Registre-se para começar</p>
+                <form id="registerForm">
+                    <div class="input-group">
+                        <label for="regEmail">E-mail</label>
+                        <input type="email" id="regEmail" name="email" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="regPassword">Senha</label>
+                        <input type="password" id="regPassword" name="password" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="confirmPassword">Confirmar Senha</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Criar Conta</button>
+                </form>
+                <div class="register-link">
+                    <p>Já tem conta? <a href="#" id="showLogin">Fazer login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Principal -->
+    <div id="dashboardPage" class="page-container hidden">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <h1>FinanceControl</h1>
+            </div>
+            <div class="nav-actions">
+                <span id="userEmail" class="user-email"></span>
+                <button id="logoutBtn" class="btn-secondary">Sair</button>
+            </div>
+        </nav>
+
+        <div class="dashboard-container">
+            <!-- Resumo de Contas -->
+            <section class="accounts-summary">
+                <h2>Minhas Contas</h2>
+                <div class="accounts-grid" id="accountsGrid">
+                    <!-- Contas serão inseridas dinamicamente -->
+                </div>
+                <button id="addAccountBtn" class="btn-add">+ Adicionar Conta</button>
+            </section>
+
+            <!-- Formulário de Nova Transação -->
+            <section class="transaction-form-section">
+                <h2>Nova Transação</h2>
+                <form id="transactionForm" class="transaction-form">
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="transactionValue">Valor (R$)</label>
+                            <input type="number" id="transactionValue" step="0.01" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="transactionType">Tipo</label>
+                            <select id="transactionType" required>
+                                <option value="">Selecione</option>
+                                <option value="entrada">Entrada</option>
+                                <option value="saida">Saída</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="transactionCategory">Categoria</label>
+                            <select id="transactionCategory" required>
+                                <option value="">Selecione</option>
+                                <option value="alimentacao">Alimentação</option>
+                                <option value="transporte">Transporte</option>
+                                <option value="lazer">Lazer</option>
+                                <option value="saude">Saúde</option>
+                                <option value="educacao">Educação</option>
+                                <option value="casa">Casa</option>
+                                <option value="trabalho">Trabalho</option>
+                                <option value="investimento">Investimento</option>
+                                <option value="outros">Outros</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="transactionAccount">Conta</label>
+                            <select id="transactionAccount" required>
+                                <option value="">Selecione</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="transactionDate">Data</label>
+                            <input type="date" id="transactionDate" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="transactionDescription">Descrição</label>
+                            <input type="text" id="transactionDescription" placeholder="Opcional">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Registrar Transação</button>
+                </form>
+            </section>
+
+            <!-- Histórico de Transações -->
+            <section class="transactions-history">
+                <div class="section-header">
+                    <h2>Histórico de Transações</h2>
+                    <div class="actions">
+                        <button id="exportCsvBtn" class="btn-secondary">Exportar CSV</button>
+                    </div>
+                </div>
+
+                <!-- Filtros -->
+                <div class="filters">
+                    <div class="filter-group">
+                        <label for="filterType">Tipo:</label>
+                        <select id="filterType">
+                            <option value="">Todos</option>
+                            <option value="entrada">Entrada</option>
+                            <option value="saida">Saída</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filterCategory">Categoria:</label>
+                        <select id="filterCategory">
+                            <option value="">Todas</option>
+                            <option value="alimentacao">Alimentação</option>
+                            <option value="transporte">Transporte</option>
+                            <option value="lazer">Lazer</option>
+                            <option value="saude">Saúde</option>
+                            <option value="educacao">Educação</option>
+                            <option value="casa">Casa</option>
+                            <option value="trabalho">Trabalho</option>
+                            <option value="investimento">Investimento</option>
+                            <option value="outros">Outros</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filterAccount">Conta:</label>
+                        <select id="filterAccount">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filterDateFrom">De:</label>
+                        <input type="date" id="filterDateFrom">
+                    </div>
+                    <div class="filter-group">
+                        <label for="filterDateTo">Até:</label>
+                        <input type="date" id="filterDateTo">
+                    </div>
+                    <button id="clearFiltersBtn" class="btn-clear">Limpar Filtros</button>
+                </div>
+
+                <!-- Tabela de Transações -->
+                <div class="table-container">
+                    <table id="transactionsTable" class="transactions-table">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Descrição</th>
+                                <th>Categoria</th>
+                                <th>Conta</th>
+                                <th>Tipo</th>
+                                <th>Valor</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsTableBody">
+                            <!-- Transações serão inseridas dinamicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Modal para Adicionar Conta -->
+    <div id="addAccountModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Adicionar Nova Conta</h3>
+                <span class="close" id="closeAccountModal">&times;</span>
+            </div>
+            <form id="addAccountForm">
+                <div class="input-group">
+                    <label for="accountName">Nome da Conta</label>
+                    <input type="text" id="accountName" required>
+                </div>
+                <div class="input-group">
+                    <label for="accountType">Tipo</label>
+                    <select id="accountType" required>
+                        <option value="">Selecione</option>
+                        <option value="caixa">Caixa</option>
+                        <option value="banco">Banco</option>
+                        <option value="cartao">Cartão</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="accountBalance">Saldo Inicial (R$)</label>
+                    <input type="number" id="accountBalance" step="0.01" value="0" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="cancelAccountBtn" class="btn-secondary">Cancelar</button>
+                    <button type="submit" class="btn-primary">Adicionar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
