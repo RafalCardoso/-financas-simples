@@ -28,10 +28,28 @@ Linguagem de comunicação preferida: Português brasileiro, linguagem simples e
 - **Modal de adição**: Interface para criar novas contas
 
 ### Sistema de Transações
-- **Registro completo**: Valor, tipo (entrada/saída), categoria, conta, data e descrição
+- **Registro completo**: Valor, tipo (entrada/saída), categoria, conta, data, descrição e tags
+- **Tags personalizadas**: Sistema de tags para organização adicional (#trabalho, #reembolso)
 - **Categorias predefinidas**: Alimentação, Transporte, Lazer, Saúde, Educação, Casa, Trabalho, Investimento, Outros
 - **Atualização automática**: Saldos das contas atualizados em tempo real
 - **Exclusão segura**: Remoção de transações com confirmação
+
+### Análise Mensal e Relatórios
+- **Resumo mensal automático**: Total de entradas, saídas e saldo líquido do mês atual
+- **Relatórios personalizados**: Geração de relatórios por período específico
+- **Análise visual**: Interface clara com indicadores coloridos de ganhos e perdas
+
+### Gráficos e Visualizações
+- **Gráfico de gastos por categoria**: Visualização em pizza dos gastos distribuídos por categoria
+- **Gráfico de saldo ao longo do tempo**: Linha temporal mostrando evolução do saldo
+- **Atualização dinâmica**: Gráficos se atualizam automaticamente com novas transações
+- **Interface responsiva**: Gráficos adaptados para mobile e desktop
+
+### Sistema de Orçamentos
+- **Orçamentos por categoria**: Definição de limites mensais por categoria de gasto
+- **Alertas visuais**: Indicadores coloridos quando se aproxima ou ultrapassa o limite
+- **Progresso visual**: Barras de progresso mostrando percentual utilizado
+- **Gestão completa**: Adição e remoção de orçamentos
 
 ### Filtros e Busca
 - **Filtros múltiplos**: Por tipo, categoria, conta e período
